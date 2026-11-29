@@ -17,6 +17,7 @@
         $(function(){
 
         let koszyk = [];
+        let rabat = 0;
         $(".do-koszyka").on("click", function(){
             const produkt = $(this).parent();
             const nazwa = produkt.data("nazwa");
@@ -39,7 +40,7 @@
 
             $("#koszyk").text("🛒Koszyk (" + licznik + ")");
             pokazKoszyk();
-            });
+        });
             
             function pokazKoszyk() {
                     const lista = $("#lista-koszyka").empty();
@@ -95,8 +96,12 @@
                         suma += p.cena * p.ilosc;
                     });
 
-                    $("#suma-koszyka").text(suma.toFixed(2) + " zł");
-                    przeliczDostawe(suma);
+                    const znizka = suma * rabat;
+                    const doZaplaty = suma - znizka;
+
+                    $("#wartosc-rabatu").text("-" + znizka.toFixed(2) + " zł");
+                    $("#suma-koszyka").text(doZaplaty.toFixed(2) + " zł");
+                    przeliczDostawe(doZaplaty);
                 }
                 
                 function przeliczDostawe(suma) {
@@ -111,6 +116,21 @@
                         $("#info-dostawa").show();
                     }
                 }
+
+                $("#zastosuj-kod").on("click", function () {
+                    const kod = $("#kod-rabatowy").val().trim().toUpperCase();
+
+                    if (kod === "SZKOLA10") {
+                        rabat = 0.10;
+                        $("#info-rabat").text("Kod przyjęty: zniżka 10%");
+                    } else {
+                        rabat = 0;
+                        $("#info-rabat").text("Nieprawidłowy kod rabatowy");
+                    }
+                    $("#kod-rabatowy").val("");
+
+                    przeliczSume();
+                });
             
         })
     </script>
@@ -204,6 +224,15 @@
                 <br>
                 <span id="info-dostawa">(Do darmowej dostawy brakuje <span id="brakuje">200</span> zł)</span>
             </p>
+
+            <br>
+
+            <p>
+                <input type="text" id="kod-rabatowy" placeholder="Kod rabatowy">
+                <button id="zastosuj-kod">Zastosuj</button>
+            </p>
+            <p id="info-rabat"></p>
+            <p>Rabat: <span id="wartosc-rabatu">0.00 zł</span></p>
 
             <br>
 
